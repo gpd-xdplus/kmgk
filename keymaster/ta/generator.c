@@ -17,6 +17,14 @@
 
 #include "generator.h"
 
+/* MD5 MGF1 padding algs are missing from optee_os headers <= 3.20 */
+#ifndef TEE_ALG_RSASSA_PKCS1_PSS_MGF1_MD5
+#define TEE_ALG_RSASSA_PKCS1_PSS_MGF1_MD5	0xF0111930
+#endif
+#ifndef TEE_ALG_RSAES_PKCS1_OAEP_MGF1_MD5
+#define TEE_ALG_RSAES_PKCS1_OAEP_MGF1_MD5	0xF0110230
+#endif
+
 uint32_t attributes_aes_hmac[KM_ATTR_COUNT_AES_HMAC] = {TEE_ATTR_SECRET_VALUE};
 uint32_t attributes_rsa[KM_ATTR_COUNT_RSA] = {
 						TEE_ATTR_RSA_MODULUS,
