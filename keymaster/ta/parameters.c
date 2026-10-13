@@ -343,6 +343,8 @@ keymaster_error_t TA_fill_characteristics(
 		case KM_TAG_MIN_SECONDS_BETWEEN_OPS:
 		case KM_TAG_MAX_USES_PER_BOOT:
 		case KM_TAG_USER_SECURE_ID:
+		/* TA_check_auth_token enforces the whole type mask */
+		case KM_TAG_USER_AUTH_TYPE:
 		case KM_TAG_NO_AUTH_REQUIRED:
 		case KM_TAG_AUTH_TIMEOUT:
 		case KM_TAG_CALLER_NONCE:
@@ -358,22 +360,6 @@ keymaster_error_t TA_fill_characteristics(
 				return KM_ERROR_INVALID_KEY_BLOB;
 			TA_push_param(&characteristics->hw_enforced,
 				      params->params + i);
-			break;
-		case KM_TAG_USER_AUTH_TYPE:
-			if ((hw_authenticator_type_t)params->params[i]
-			    .key_param.enumerated == HW_AUTH_PASSWORD) {
-				if (MAX_ENFORCED_PARAMS_COUNT <=
-				    characteristics->hw_enforced.length)
-					return KM_ERROR_INVALID_KEY_BLOB;
-				TA_push_param(&characteristics->hw_enforced,
-					      params->params + i);
-			} else {
-				if (MAX_ENFORCED_PARAMS_COUNT <=
-				    characteristics->sw_enforced.length)
-					return KM_ERROR_INVALID_KEY_BLOB;
-				TA_push_param(&characteristics->sw_enforced,
-					      params->params + i);
-			}
 			break;
 		case KM_TAG_ACTIVE_DATETIME:
 		case KM_TAG_ORIGINATION_EXPIRE_DATETIME:
