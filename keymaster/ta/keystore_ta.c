@@ -24,6 +24,7 @@
 #include "ta_ca_defs.h"
 #include "keystore_ta.h"
 #include "attestation.h"
+#include "boot_rot.h"
 
 static TEE_TASessionHandle session_rngSTA = TEE_HANDLE_NULL;
 
@@ -939,8 +940,9 @@ static keymaster_error_t TA_attestKey(TEE_Param params[TEE_NUM_PARAMS])
 
 	keymaster_key_characteristics_t key_chr = EMPTY_CHARACTS;
 	uint32_t key_chr_size = 0;
-	/* No stage before the TA verifies boot: RootOfTrust Unverified (2) */
-	uint8_t verified_boot_state = 2;
+	uint8_t verified_boot_state = BOOT_ROT_UNVERIFIED;
+	uint8_t boot_key[32];
+	bool boot_locked = false;
 	bool oob = false; /* out of bounds flag */
 
 #ifdef ENUM_PERS_OBJS
@@ -977,6 +979,8 @@ static keymaster_error_t TA_attestKey(TEE_Param params[TEE_NUM_PARAMS])
 		goto exit;
 	}
 #endif
+
+	TA_get_boot_rot(&verified_boot_state, &boot_locked, boot_key);
 
 	/* Key blob for which the attestation will be created */
 	in += TA_deserialize_key_blob_akms(in, in_end, &key_to_attest, &res);

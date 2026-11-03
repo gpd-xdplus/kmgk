@@ -2,6 +2,7 @@
 /* Copyright (c) 2018, Linaro Limited */
 
 #include <attestation.h>
+#include <boot_rot.h>
 #include <generator.h>
 
 #include <mbedtls/aes.h>
@@ -89,9 +90,6 @@ enum BootState {
 	Unverified,
 	Failed
 };
-
-/* No verified boot key exists: RootOfTrust carries 32 zero bytes */
-static const uint8_t boot_key_none[32];
 
 static uint8_t unique_id_stub[16] = {
         0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb,
@@ -1504,8 +1502,13 @@ static int asn1_write_rot (uint8_t verified_boot, unsigned char **p,
 	unsigned char buf[ASN1_BUF_LEN_DEFAULT];
 	unsigned char *ptr = buf + sizeof(buf);
 	unsigned char *start = buf;
-	/* Nothing enforces a signed boot chain: report unlocked */
-	int lock_state = 0;
+	uint8_t state, boot_key[32];
+	bool locked;
+	int lock_state;
+
+	/* verified_boot is the same verdict; the key and lock come with it */
+	TA_get_boot_rot(&state, &locked, boot_key);
+	lock_state = locked;
 
 	MBEDTLS_ASN1_CHK_ADD(len_ret, mbedtls_asn1_write_enum(&ptr, start,
 	                                                      verified_boot));
@@ -1515,8 +1518,8 @@ static int asn1_write_rot (uint8_t verified_boot, unsigned char **p,
 
 	MBEDTLS_ASN1_CHK_ADD(len_ret,
 	                     mbedtls_asn1_write_octet_string(&ptr, start,
-	                                                     boot_key_none,
-	                                                     sizeof(boot_key_none)));
+	                                                     boot_key,
+	                                                     sizeof(boot_key)));
 
 	MBEDTLS_ASN1_CHK_ADD(len_ret, mbedtls_asn1_write_len(&ptr, start,
 	                                                     (size_t)len_ret));
