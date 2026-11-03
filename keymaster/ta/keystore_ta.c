@@ -939,7 +939,8 @@ static keymaster_error_t TA_attestKey(TEE_Param params[TEE_NUM_PARAMS])
 
 	keymaster_key_characteristics_t key_chr = EMPTY_CHARACTS;
 	uint32_t key_chr_size = 0;
-	uint8_t verified_boot_state = 0xff;
+	/* No stage before the TA verifies boot: RootOfTrust Unverified (2) */
+	uint8_t verified_boot_state = 2;
 	bool oob = false; /* out of bounds flag */
 
 #ifdef ENUM_PERS_OBJS
@@ -1000,7 +1001,6 @@ static keymaster_error_t TA_attestKey(TEE_Param params[TEE_NUM_PARAMS])
 	in += TA_deserialize_auth_set(in, in_end, &attest_params, false, &res);
 	if (res != KM_ERROR_OK)
 		goto exit;
-	verified_boot_state = *in;
 
 	for (size_t i = 0; i < attest_params.length; i++) {
 		switch (attest_params.params[i].tag) {

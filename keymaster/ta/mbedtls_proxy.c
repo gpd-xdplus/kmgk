@@ -90,13 +90,8 @@ enum BootState {
 	Failed
 };
 
-/* Stubs for hash values used in RottOfTrust */
-//TODO: calculate real values
-static uint8_t key_stub [32] = {
-        0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa,
-        0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa,
-        0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa,
-        0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa };
+/* No verified boot key exists: RootOfTrust carries 32 zero bytes */
+static const uint8_t boot_key_none[32];
 
 static uint8_t unique_id_stub[16] = {
         0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb,
@@ -1509,7 +1504,7 @@ static int asn1_write_rot (uint8_t verified_boot, unsigned char **p,
 	unsigned char buf[ASN1_BUF_LEN_DEFAULT];
 	unsigned char *ptr = buf + sizeof(buf);
 	unsigned char *start = buf;
-	//TODO: insert real device lock_state
+	/* Nothing enforces a signed boot chain: report unlocked */
 	int lock_state = 0;
 
 	MBEDTLS_ASN1_CHK_ADD(len_ret, mbedtls_asn1_write_enum(&ptr, start,
@@ -1520,8 +1515,8 @@ static int asn1_write_rot (uint8_t verified_boot, unsigned char **p,
 
 	MBEDTLS_ASN1_CHK_ADD(len_ret,
 	                     mbedtls_asn1_write_octet_string(&ptr, start,
-	                                                     key_stub,
-	                                                     sizeof(key_stub)));
+	                                                     boot_key_none,
+	                                                     sizeof(boot_key_none)));
 
 	MBEDTLS_ASN1_CHK_ADD(len_ret, mbedtls_asn1_write_len(&ptr, start,
 	                                                     (size_t)len_ret));
